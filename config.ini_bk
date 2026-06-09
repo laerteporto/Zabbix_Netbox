@@ -1,0 +1,14 @@
+[ZABBIX]
+url = http://192.168.4.82:8080/api_jsonrpc.php
+token = 
+
+[NETBOX]
+url = http://192.168.4.82:8000
+token = 
+
+[DEFAULT]
+site_id = 2
+role_id = 1
+device_type_id = 1
+prefix = /24
+
