@@ -84,6 +84,8 @@ services:
       - "3000:3000"
     volumes:
       - grafana-storage:/var/lib/grafana
+      - /home/laerte/zabbix/grafana-images:/usr/share/grafana/public/img/custom
+        
     networks:
       - network-zabbix
 
