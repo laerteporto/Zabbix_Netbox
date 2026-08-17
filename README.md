@@ -37,6 +37,10 @@ Para garantir a consistência das informações entre as plataformas, a execuç�
 
 **sync_zanet.py (JSON/API)** → Responsável pela coleta, tratamento e envio dos dados.
 
+## Atualização do zabbix com netbox ##
+
+*/5 * * * * cd /home/laerte/zabbix && /usr/bin/python3 sync_zanet.py >> sync_cron.log 2>&1
+
 **NetBox** → Plataforma de documentação, inventário e gestão da infraestrutura.
 
 A arquitetura foi projetada para ser simples, escalável e de fácil manutenção, permitindo que ambientes de diferentes portes mantenham seus inventários sempre sincronizados com os dados reais de monitoramento.
