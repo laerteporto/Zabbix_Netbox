@@ -1,0 +1,6 @@
+2026-11-03 18:23:24,075 ERROR Zabbix server: Device Type não encontrado: windowserver
+2026-11-03 18:24:13,031 ERROR Zabbix server: Device Type não encontrado: windowserver
+2026-11-03 18:40:39,062 INFO DEVICE CREATED Zabbix server
+2026-11-03 18:40:39,357 INFO INTERFACE CREATED Zabbix server
+2026-11-03 18:40:39,716 INFO IP CREATED Zabbix server 192.168.4.19
+2026-11-03 18:40:39,947 INFO PRIMARY IP SET Zabbix server

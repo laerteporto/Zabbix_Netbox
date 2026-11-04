@@ -1,0 +1,99 @@
+#version: '3.8'
+
+services:
+  # 1. Banco de Dados MySQL
+  mysql:
+    image: mysql:8.4-oracle
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_bin --log_bin_trust_function_creators=1
+    volumes:
+      - ./zbx_env/var/lib/mysql:/var/lib/mysql:rw
+    env_file:
+      - .env_db
+    networks:
+      - zabbix-net
+    restart: unless-stopped
+
+  # 2. Zabbix Server 8.0 (Trunk) com MySQL
+  zabbix-server:
+    image: zabbix/zabbix-server-mysql:alpine-trunk
+    ports:
+      - "10051:10051"
+    volumes:
+      - ./zbx_env/usr/lib/zabbix/alertscripts:/usr/lib/zabbix/alertscripts:ro
+      - ./zbx_env/usr/lib/zabbix/externalscripts:/usr/lib/zabbix/externalscripts:ro
+    env_file:
+      - .env_db
+    environment:
+      - ZBX_JAVAGATEWAY_ENABLE=false
+    networks:
+      - zabbix-net
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+  # 3. Zabbix Web Interface (Nginx)
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-mysql:alpine-trunk
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env_db
+    environment:
+      - PHP_TZ=America/Sao_Paulo
+    networks:
+      - zabbix-net
+    depends_on:
+      - mysql
+      - zabbix-server
+    restart: unless-stopped
+
+  zabbix-agent:
+    image: zabbix/zabbix-agent:alpine-trunk
+    profiles:
+      - full
+      - all
+    environment:
+      - ZBX_HOSTNAME=Zabbix server
+      - ZBX_SERVER_HOST=zabbix-server
+    networks:
+      - zabbix-net
+    restart: unless-stopped
+
+  # 4. Servidor Model Context Protocol (MCP) - Alinhado Corretamente
+    # 4. Servidor Model Context Protocol (MCP) - Imagem Pública Corrigida
+  zabbix-mcp:
+    image: lordraw/zabbix-mcp:latest
+    container_name: zabbix-mcp-server
+    ports:
+      - "8088:8000"
+    environment:
+      - ZABBIX_URL=http://zabbix-web:8080/api_jsonrpc.php
+      - ZABBIX_TOKEN=5e01ccb2af1d276795bbcf03e3ed9aa117ab024e6d840e4f1f1be48f7c0459b8
+      - MCP_TRANSPORT=http
+      - MCP_PORT=8000
+    networks:
+      - zabbix-net
+    depends_on:
+      - zabbix-web
+    restart: always
+
+
+  # 5. Grafana integrado na mesma rede
+  grafana-web:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_INSTALL_PLUGINS=alexanderzobnin-zabbix-app
+    volumes:
+      - ./grafana_data:/var/lib/grafana
+    networks:
+      - zabbix-net
+    restart: unless-stopped
+
+# Correção definitiva da rede esperada pelos contêineres
+networks:
+  zabbix-net:
+    driver: bridge
+    name: zabbix_zabbix-net
+
